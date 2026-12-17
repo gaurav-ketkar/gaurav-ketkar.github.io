@@ -1,0 +1,315 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Phonetic Speller" description="Convert any word, name, email, or confirmation code to NATO phonetic alphabet (Alpha, Bravo, Charlie) — built for spelling things clearly over phone calls.">
+  <section class="page-container py-16 sm:py-24">
+    <!-- Header -->
+    <div class="max-w-3xl mx-auto mb-10 reveal">
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-umber-800 dark:text-cream-100 mb-3">
+        Phonetic Speller
+      </h1>
+      <p class="text-umber-600 dark:text-cream-400 leading-relaxed mb-2">
+        Type anything — a name, email, account number, or confirmation code — and get the
+        NATO phonetic alphabet version (<em>Alpha, Bravo, Charlie…</em>) so you can spell it
+        out clearly when you're on the phone with customer service.
+      </p>
+      <p class="text-sm text-umber-500 dark:text-cream-500">
+        Everything runs in your browser. Nothing you type is sent anywhere.
+      </p>
+    </div>
+
+    <!-- Input card -->
+    <div class="max-w-3xl mx-auto mb-6 reveal">
+      <div class="rounded-xl border border-cream-300 dark:border-charcoal-700 bg-white dark:bg-charcoal-800 p-5 sm:p-6 shadow-warm">
+        <label for="phonetic-input" class="block text-sm font-medium text-umber-700 dark:text-cream-300 mb-2">
+          What do you want to spell out?
+        </label>
+        <textarea
+          id="phonetic-input"
+          rows="3"
+          placeholder="Type a name, email, account number, or any word…"
+          class="w-full rounded-lg border border-cream-300 dark:border-charcoal-700 bg-cream-50 dark:bg-charcoal-900 text-umber-800 dark:text-cream-100 px-4 py-3 text-lg placeholder-umber-400 dark:placeholder-cream-500 focus:ring-2 focus:ring-saffron-500 focus:border-saffron-500 outline-none resize-y"
+        ></textarea>
+
+        <!-- Quick examples -->
+        <div class="flex flex-wrap gap-2 mt-3">
+          <span class="text-xs text-umber-400 dark:text-cream-500 self-center mr-1">Try:</span>
+          <button data-example="Gaurav Ketkar" class="example-chip text-xs px-2.5 py-1 rounded-full bg-cream-200 dark:bg-charcoal-700 text-umber-600 dark:text-cream-400 hover:bg-saffron-100 dark:hover:bg-saffron-900/30 hover:text-saffron-600 dark:hover:text-saffron-400 transition-colors">Name</button>
+          <button data-example="gaurav.ketkar@example.com" class="example-chip text-xs px-2.5 py-1 rounded-full bg-cream-200 dark:bg-charcoal-700 text-umber-600 dark:text-cream-400 hover:bg-saffron-100 dark:hover:bg-saffron-900/30 hover:text-saffron-600 dark:hover:text-saffron-400 transition-colors">Email</button>
+          <button data-example="CONF-884213" class="example-chip text-xs px-2.5 py-1 rounded-full bg-cream-200 dark:bg-charcoal-700 text-umber-600 dark:text-cream-400 hover:bg-saffron-100 dark:hover:bg-saffron-900/30 hover:text-saffron-600 dark:hover:text-saffron-400 transition-colors">Confirmation code</button>
+          <button data-example="(415) 555-0132" class="example-chip text-xs px-2.5 py-1 rounded-full bg-cream-200 dark:bg-charcoal-700 text-umber-600 dark:text-cream-400 hover:bg-saffron-100 dark:hover:bg-saffron-900/30 hover:text-saffron-600 dark:hover:text-saffron-400 transition-colors">Phone number</button>
+        </div>
+
+        <!-- Mode toggle -->
+        <div class="mt-4">
+          <div class="inline-flex rounded-lg bg-cream-200 dark:bg-charcoal-700 p-1 gap-1" role="tablist" aria-label="Output mode">
+            <button id="mode-spaced" role="tab" aria-selected="true"
+              class="mode-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all bg-white dark:bg-charcoal-900 text-umber-800 dark:text-cream-100 shadow-sm">
+              Spaced
+            </button>
+            <button id="mode-compact" role="tab" aria-selected="false"
+              class="mode-btn px-4 py-1.5 rounded-md text-sm font-medium transition-all text-umber-500 dark:text-cream-500">
+              Compact
+            </button>
+          </div>
+          <p id="mode-hint" class="text-xs text-umber-400 dark:text-cream-500 mt-1.5">
+            Spaced: each word labeled above its phonetic spelling — easiest to read aloud.
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap gap-3 mt-4">
+          <button id="phonetic-convert"
+            class="px-6 py-2.5 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white font-semibold transition-colors shadow-warm-sm">
+            Convert →
+          </button>
+          <button id="phonetic-clear"
+            class="px-5 py-2.5 rounded-xl bg-cream-200 dark:bg-charcoal-700 hover:bg-cream-300 dark:hover:bg-charcoal-600 text-umber-600 dark:text-cream-300 font-medium transition-colors">
+            Clear
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output card -->
+    <div id="phonetic-output-card" class="max-w-3xl mx-auto mb-6 hidden reveal visible">
+      <div class="rounded-xl border border-cream-300 dark:border-charcoal-700 bg-white dark:bg-charcoal-800 p-5 sm:p-6 shadow-warm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h2 class="font-serif text-lg font-semibold text-umber-700 dark:text-cream-200">Phonetic output</h2>
+          <div class="flex gap-2">
+            <button id="phonetic-copy"
+              class="px-4 py-2 rounded-lg bg-saffron-100 dark:bg-saffron-900/30 text-saffron-600 dark:text-saffron-400 hover:bg-saffron-200 dark:hover:bg-saffron-900/50 text-sm font-medium transition-colors">
+              📋 Copy
+            </button>
+            <button id="phonetic-speak"
+              class="px-4 py-2 rounded-lg bg-cream-200 dark:bg-charcoal-700 text-umber-600 dark:text-cream-300 hover:bg-cream-300 dark:hover:bg-charcoal-600 text-sm font-medium transition-colors">
+              🔊 Speak
+            </button>
+          </div>
+        </div>
+        <div id="phonetic-output"
+          class="rounded-lg bg-cream-50 dark:bg-charcoal-900 border border-cream-200 dark:border-charcoal-700 p-5 text-lg leading-relaxed"></div>
+      </div>
+    </div>
+
+    <!-- Tips -->
+    <div class="max-w-3xl mx-auto reveal">
+      <div class="rounded-xl border-l-4 border-saffron-500 bg-white dark:bg-charcoal-800 border border-cream-300 dark:border-charcoal-700 p-5 sm:p-6">
+        <h2 class="font-serif text-lg font-semibold text-umber-700 dark:text-cream-200 mb-3">💡 Phone tips</h2>
+        <ul class="space-y-1.5 text-sm text-umber-600 dark:text-cream-400">
+          <li class="flex gap-2"><span class="text-saffron-500">→</span><span>Hit <strong>Speak</strong> to hear it read aloud — practice once before the call.</span></li>
+          <li class="flex gap-2"><span class="text-saffron-500">→</span><span>Use <strong>Copy</strong> to paste the phonetic text into your notes while you're on the phone.</span></li>
+          <li class="flex gap-2"><span class="text-saffron-500">→</span><span>Numbers are spoken as individual digits — 9 becomes "Niner", the way most call centers expect it.</span></li>
+          <li class="flex gap-2"><span class="text-saffron-500">→</span><span>Works for names, emails, account numbers, confirmation codes, and anything else you have to spell out.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div id="phonetic-toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 bg-umber-800 dark:bg-cream-100 text-cream-50 dark:text-umber-900 px-5 py-2.5 rounded-lg text-sm font-medium shadow-warm-lg transition-all duration-300 z-50 pointer-events-none">
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .phonetic-word {
+    @apply inline-block mr-5 mb-3 align-top;
+  }
+  .phonetic-word .phonetic-label {
+    @apply block text-[0.7rem] uppercase tracking-wider text-umber-400 dark:text-cream-500 mb-0.5;
+  }
+  .phonetic-word .phonetic-value {
+    @apply font-semibold text-saffron-600 dark:text-saffron-400;
+  }
+</style>
+
+<script>
+  // ═══════════════════════════════════════════════════════════════
+  // NATO PHONETIC ALPHABET
+  // ═══════════════════════════════════════════════════════════════
+  const NATO: Record<string, string> = {
+    'A': 'Alpha',    'B': 'Bravo',    'C': 'Charlie',  'D': 'Delta',
+    'E': 'Echo',     'F': 'Foxtrot',  'G': 'Golf',     'H': 'Hotel',
+    'I': 'India',    'J': 'Juliet',   'K': 'Kilo',     'L': 'Lima',
+    'M': 'Mike',     'N': 'November', 'O': 'Oscar',    'P': 'Papa',
+    'Q': 'Quebec',   'R': 'Romeo',    'S': 'Sierra',   'T': 'Tango',
+    'U': 'Uniform',  'V': 'Victor',   'W': 'Whiskey',  'X': 'X-ray',
+    'Y': 'Yankee',   'Z': 'Zulu',
+    '0': 'Zero',     '1': 'One',      '2': 'Two',      '3': 'Three',
+    '4': 'Four',     '5': 'Five',     '6': 'Six',      '7': 'Seven',
+    '8': 'Eight',    '9': 'Niner',
+    '.': 'Dot',      '-': 'Dash',     '@': 'At',       '_': 'Underscore',
+    '+': 'Plus',     '/': 'Slash',    '&': 'Ampersand','#': 'Hash',
+    '!': 'Exclamation', '?': 'Question', ',': 'Comma', ':': 'Colon',
+    ';': 'Semicolon', '(': 'Open paren', ')': 'Close paren',
+    '[': 'Open bracket', ']': 'Close bracket', '{': 'Open brace', '}': 'Close brace',
+    "'": 'Apostrophe', '"': 'Quote',   '=': 'Equals',  '<': 'Less than',
+    '>': 'Greater than', '$': 'Dollar',  '%': 'Percent', '*': 'Asterisk',
+    '~': 'Tilde',    '`': 'Backtick',  '|': 'Pipe',    '\\': 'Backslash',
+  };
+
+  // ═══════════════════════════════════════════════════════════════
+  // STATE
+  // ═══════════════════════════════════════════════════════════════
+  let mode: 'spaced' | 'compact' = 'spaced';
+  let lastOutput = '';
+
+  const input = document.getElementById('phonetic-input') as HTMLTextAreaElement;
+  const outputCard = document.getElementById('phonetic-output-card')!;
+  const outputEl = document.getElementById('phonetic-output')!;
+  const modeHint = document.getElementById('mode-hint')!;
+
+  // ═══════════════════════════════════════════════════════════════
+  // CONVERSION
+  // ═══════════════════════════════════════════════════════════════
+  function toPhonetic(text: string) {
+    return text.trim().split(/\s+/).map(word => ({
+      original: word,
+      phonetic: word.split('').map(ch => {
+        const upper = ch.toUpperCase();
+        return NATO[upper] || NATO[ch] || ch;
+      }).join('-'),
+    }));
+  }
+
+  function escapeHtml(str: string): string {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function convert() {
+    const value = input.value.trim();
+    if (!value) {
+      showToast('Type something first!');
+      input.focus();
+      return;
+    }
+
+    const results = toPhonetic(value);
+
+    if (mode === 'spaced') {
+      outputEl.innerHTML = results.map(r =>
+        `<span class="phonetic-word">
+           <span class="phonetic-label">${escapeHtml(r.original)}</span>
+           <span class="phonetic-value">${escapeHtml(r.phonetic)}</span>
+         </span>`
+      ).join('');
+      lastOutput = results.map(r => `${r.original}: ${r.phonetic}`).join('\n');
+    } else {
+      const compact = results.map(r => r.phonetic).join('   ');
+      outputEl.textContent = compact;
+      lastOutput = compact;
+    }
+
+    outputCard.classList.remove('hidden');
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // MODE TOGGLE
+  // ═══════════════════════════════════════════════════════════════
+  const HINTS: Record<string, string> = {
+    spaced: 'Spaced: each word labeled above its phonetic spelling — easiest to read aloud.',
+    compact: 'Compact: one flat line, ready to copy-paste into notes or a text message.',
+  };
+
+  function setMode(next: 'spaced' | 'compact') {
+    mode = next;
+    for (const [name, active] of [['spaced', next === 'spaced'], ['compact', next === 'compact']] as const) {
+      const btn = document.getElementById(`mode-${name}`)!;
+      btn.setAttribute('aria-selected', String(active));
+      btn.classList.toggle('bg-white', active);
+      btn.classList.toggle('dark:bg-charcoal-900', active);
+      btn.classList.toggle('text-umber-800', active);
+      btn.classList.toggle('dark:text-cream-100', active);
+      btn.classList.toggle('shadow-sm', active);
+      btn.classList.toggle('text-umber-500', !active);
+      btn.classList.toggle('dark:text-cream-500', !active);
+    }
+    modeHint.textContent = HINTS[next];
+    if (input.value.trim()) convert();
+  }
+
+  document.getElementById('mode-spaced')!.addEventListener('click', () => setMode('spaced'));
+  document.getElementById('mode-compact')!.addEventListener('click', () => setMode('compact'));
+
+  // ═══════════════════════════════════════════════════════════════
+  // ACTIONS
+  // ═══════════════════════════════════════════════════════════════
+  document.getElementById('phonetic-convert')!.addEventListener('click', convert);
+
+  document.getElementById('phonetic-clear')!.addEventListener('click', () => {
+    input.value = '';
+    outputCard.classList.add('hidden');
+    input.focus();
+  });
+
+  document.getElementById('phonetic-copy')!.addEventListener('click', () => {
+    if (!lastOutput) return;
+    const done = () => showToast('✅ Copied to clipboard!');
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(lastOutput).then(done).catch(() => fallbackCopy(done));
+    } else {
+      fallbackCopy(done);
+    }
+  });
+
+  function fallbackCopy(done: () => void) {
+    const ta = document.createElement('textarea');
+    ta.value = lastOutput;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    done();
+  }
+
+  document.getElementById('phonetic-speak')!.addEventListener('click', () => {
+    if (!('speechSynthesis' in window)) {
+      showToast('Speech isn\'t supported in this browser');
+      return;
+    }
+    if (!lastOutput) {
+      showToast('Convert something first!');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    // Replace hyphens with pauses so each word is distinct
+    const utterance = new SpeechSynthesisUtterance(lastOutput.replace(/-/g, ', '));
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+    showToast('🔊 Speaking…');
+  });
+
+  // Example chips
+  document.querySelectorAll<HTMLButtonElement>('.example-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      input.value = chip.dataset.example!;
+      convert();
+    });
+  });
+
+  // Enter converts (Shift+Enter = newline)
+  input.addEventListener('keydown', (e: KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      convert();
+    }
+  });
+
+  // ═══════════════════════════════════════════════════════════════
+  // TOAST
+  // ═══════════════════════════════════════════════════════════════
+  let toastTimer: ReturnType<typeof setTimeout>;
+  function showToast(msg: string) {
+    const toast = document.getElementById('phonetic-toast')!;
+    toast.textContent = msg;
+    toast.classList.remove('translate-y-24', 'opacity-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.add('translate-y-24', 'opacity-0');
+    }, 2000);
+  }
+</script>
