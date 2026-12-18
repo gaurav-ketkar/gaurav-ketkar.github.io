@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="light dark"/>
+<title>Unit Price Compare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f4ed; --surface:#fffdf8; --ink:#26231b; --muted:#847b69;
+  --line:#e6e0d2; --line-strong:#d5cebc;
+  --accent:#2e6b4e; --accent-soft:#e9f1ea; --accent-ring:rgba(46,107,78,.18);
+  --warn:#a05a1f; --warn-soft:#f6ead9;
+  --shadow:0 1px 2px rgba(38,35,27,.05),0 6px 18px rgba(38,35,27,.06);
+  --radius:14px;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#16140f; --surface:#1f1c15; --ink:#ece7da; --muted:#a29a86;
+    --line:#332e23; --line-strong:#453e2e;
+    --accent:#74c394; --accent-soft:rgba(116,195,148,.10); --accent-ring:rgba(116,195,148,.22);
+    --warn:#e0a458; --warn-soft:rgba(224,164,88,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.30),0 8px 22px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;color:var(--ink);font:15px/1.5 var(--sans);
+  background:
+    radial-gradient(900px 340px at 12% -8%, var(--accent-soft), transparent 70%),
+    var(--bg);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:30px 24px 56px}
+
+header h1{
+  font-family:var(--serif);font-size:31px;font-weight:600;
+  letter-spacing:-.015em;margin:0 0 5px;
+}
+header h1 .dot{color:var(--accent)}
+.sub{margin:0 0 24px;color:var(--muted);font-size:13.5px;max-width:64ch}
+kbd{
+  font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink);
+  border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;
+  padding:1px 6px;background:var(--surface);
+}
+
+.cols,.row{
+  display:grid;
+  grid-template-columns:minmax(110px,1.15fr) minmax(96px,.8fr) minmax(140px,1.15fr) minmax(160px,1.05fr) 36px;
+  gap:10px;align-items:center;
+}
+.cols{
+  padding:0 6px 9px;color:var(--muted);
+  font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+}
+.row{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;margin-bottom:10px;box-shadow:var(--shadow);
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.row:hover{border-color:var(--line-strong)}
+.row.is-best{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1.5px var(--accent),var(--shadow);
+  background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface);
+}
+
+input[type=text]{
+  width:100%;height:44px;padding:0 12px;
+  border:1px solid var(--line);border-radius:10px;
+  background:transparent;color:var(--ink);font:inherit;font-size:14.5px;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+input[type=text]:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+input[type=text]::placeholder{color:var(--muted);opacity:.7}
+.price-wrap{position:relative}
+.price-wrap .cur{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--muted);font-size:14px;pointer-events:none;
+}
+.c-price{padding-left:26px !important}
+
+.c-remove{
+  width:34px;height:34px;border:none;border-radius:10px;background:transparent;
+  color:var(--muted);font-size:17px;line-height:1;cursor:pointer;
+  transition:background .15s ease,color .15s ease;
+}
+.c-remove:hover{background:var(--warn-soft);color:var(--warn)}
+
+.c-result{min-height:44px}
+.big{
+  font-family:var(--serif);font-size:19px;font-weight:600;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;
+}
+.big .per{font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+.mini{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums;margin-top:3px}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;margin-top:7px;
+  padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.05em;
+}
+.pill.best{background:var(--accent);color:var(--bg)}
+.pill.delta{border:1px solid var(--warn);color:var(--warn);font-weight:600;letter-spacing:0}
+.unit-toggle{
+  margin-top:7px;margin-left:6px;padding:3px 9px;border-radius:999px;font-size:11px;
+  border:1px dashed var(--line-strong);background:transparent;color:var(--muted);cursor:pointer;
+  transition:color .15s ease,border-color .15s ease;
+}
+.unit-toggle:hover{color:var(--ink);border-color:var(--ink)}
+.err{color:var(--warn);font-size:12.5px}
+.usd{color:var(--muted);font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums}
+
+.actions{margin:4px 0 6px}
+button.ghost{
+  height:40px;padding:0 18px;border-radius:999px;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:border-color .15s ease,color .15s ease;
+}
+button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+button.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#verdict{
+  display:flex;gap:18px;align-items:stretch;
+  border-radius:var(--radius);padding:18px 20px;margin:20px 0 26px;
+  border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);
+}
+#verdict.filled{
+  border-color:var(--accent);
+  background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface);
+}
+.v-main{flex:1;min-width:0}
+#verdict h2{
+  margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);
+}
+#verdict.filled h2{color:var(--accent)}
+#verdict p{margin:0 0 6px;font-size:14.5px}
+#verdict p:last-of-type{margin-bottom:0}
+#verdict .note{color:var(--muted);font-size:12.5px;margin-top:9px}
+.v-save{
+  text-align:right;padding-left:20px;border-left:1px solid var(--line);
+  min-width:128px;display:flex;flex-direction:column;justify-content:center;
+}
+.v-save .num-big{
+  font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.1;
+  color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.v-save .cap{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);
+}
+.card h2{font-family:var(--serif);font-size:16.5px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.card h2 .opt{font-family:var(--sans);font-weight:400;color:var(--muted);font-size:12.5px;letter-spacing:0}
+.card .hint{margin:0 0 14px;color:var(--muted);font-size:12.5px}
+.conv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.conv input{width:130px}
+.conv .arrow{color:var(--muted)}
+.conv select{
+  height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;
+  background:var(--surface);color:var(--ink);font:inherit;font-size:14px;
+}
+.conv select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+#conv-result{font-family:var(--serif);font-size:20px;font-weight:600;margin-top:13px;font-variant-numeric:tabular-nums}
+#conv-note{margin-top:6px;color:var(--muted);font-size:12.5px}
+label.chk{
+  display:flex;gap:9px;align-items:center;margin-top:14px;
+  font-size:13px;color:var(--muted);cursor:pointer;
+}
+label.chk input{accent-color:var(--accent);width:15px;height:15px}
+
+footer{color:var(--muted);font-size:11.5px;margin-top:20px;line-height:1.6}
+
+@media (max-width:660px){
+  .wrap{padding:20px 14px 44px}
+  .cols{display:none}
+  .row{grid-template-columns:1fr 1fr}
+  .c-name{grid-column:1/-1}
+  .c-result{grid-column:1/-1}
+  #verdict{flex-direction:column}
+  .v-save{border-left:none;border-top:1px solid var(--line);padding:12px 0 0;text-align:left;min-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Unit Price Compare<span class="dot">.</span></h1>
+    <p class="sub">Type the shelf price and the size exactly as printed — the app does the math. Prices in CAD. Press <kbd>Enter</kbd> to jump to the next field; on the last field it adds the next item.</p>
+  </header>
+
+  <div class="cols"><span>Item</span><span>Price ($)</span><span>As printed</span><span>Unit price</span><span></span></div>
+  <div id="items"></div>
+  <div class="actions"><button class="ghost" id="add-btn">+ Add item</button></div>
+
+  <div id="verdict"></div>
+
+  <div class="card">
+    <h2>Currency converter <span class="opt">— optional</span></h2>
+    <p class="hint">Convert any amount — a shelf price, a unit price — using live reference rates. Default: CAD.</p>
+    <div class="conv">
+      <input type="text" class="num" id="conv-amount" inputmode="decimal" enterkeyhint="go" placeholder="Amount">
+      <select id="conv-from" aria-label="From currency"></select>
+      <span class="arrow">→</span>
+      <select id="conv-to" aria-label="To currency"></select>
+      <button class="ghost" id="conv-btn">Convert</button>
+    </div>
+    <div id="conv-result"></div>
+    <div id="conv-note"></div>
+    <label class="chk"><input type="checkbox" id="show-usd"> Show ≈ USD under each item's price</label>
+  </div>
+
+  <footer>Weights: g, kg, mg, oz, lb · Volumes: mL, cL, L, fl oz. Rates: ECB reference rates via frankfurter.app (updated daily on weekdays); fallback open.er-api.com.</footer>
+</div>
+
+<script>
+'use strict';
+/*__PURE_START__*/
+/* ---------- pure logic (no DOM; unit-testable) ---------- */
+
+function normalizeNumber(raw){
+  if(raw==null) return NaN;
+  let s=String(raw).trim().replace(/[$€£\s]/g,'');
+  if(!s) return NaN;
+  const hasDot=s.includes('.'), hasComma=s.includes(',');
+  if(hasComma&&!hasDot){
+    const m=s.match(/,(\d+)$/);
+    if(m&&m[1].length<=2) s=s.replace(',','.');   // 3,49 -> 3.49
+    else s=s.replace(/,/g,'');                     // 1,000 -> 1000
+  }else if(hasDot){
+    s=s.replace(/,/g,'');
+  }
+  return parseFloat(s);
+}
+
+// number + optional space + unit, exactly in shelf-label order; longest units first
+const MEASURE_RE=/(\d[\d.,]*)\s*(fl\s?oz|fluid\s?oz|floz|fluid\s?ounce[s]?|kilograms?|kgs?|milligrams?|mg|pounds?|lbs?|ounces?|oz|millilitres?|milliliters?|ml|centilitres?|centiliters?|cl|litres?|liters?|l|grams?|grammes?|gm|g)\b/i;
+
+const UNIT_CANON={
+  'fl oz':'floz','floz':'floz','fluid oz':'floz','fluidoz':'floz',
+  'fluid ounce':'floz','fluid ounces':'floz','fluidounce':'floz','fluidounces':'floz',
+  'kg':'kg','kgs':'kg','kilogram':'kg','kilograms':'kg',
+  'mg':'mg','milligram':'mg','milligrams':'mg',
+  'lb':'lb','lbs':'lb','pound':'lb','pounds':'lb',
+  'oz':'oz','ounce':'oz','ounces':'oz',
+  'ml':'ml','millilitre':'ml','millilitres':'ml','milliliter':'ml','milliliters':'ml',
+  'cl':'cl','centilitre':'cl','centilitres':'cl','centiliter':'cl','centiliters':'cl',
+  'l':'l','litre':'l','litres':'l','liter':'l','liters':'l',
+  'g':'g','gm':'g','gram':'g','grams':'g','gramme':'g','grammes':'g'
+};
+
+function parseMeasure(text){
+  if(!text) return null;
+  const m=String(text).match(MEASURE_RE);
+  if(!m) return null;
+  const qty=normalizeNumber(m[1]);
+  const unit=UNIT_CANON[m[2].toLowerCase().replace(/\s+/g,' ')];
+  if(!isFinite(qty)||qty<=0||!unit) return null;
+  return {qty,unit};
+}
+
+const TO_GRAM={mg:0.001,g:1,kg:1000,oz:28.349523125,lb:453.59237};
+const TO_ML={cl:10,ml:1,l:1000,floz:29.5735295625};
+const UNIT_LABEL={mg:'mg',g:'g',kg:'kg',oz:'oz',lb:'lb',ml:'mL',cl:'cL',l:'L',floz:'fl oz'};
+
+function evaluateItem(priceText,measureText,unitOverride){
+  const price=normalizeNumber(priceText);
+  if(!(price>0)) return {ok:false,reason:'price'};
+  const parsed=parseMeasure(measureText);
+  if(!parsed) return {ok:false,reason:'measure'};
+  let unit=(unitOverride&&UNIT_LABEL[unitOverride])?unitOverride:parsed.unit;
+  const dim=TO_GRAM.hasOwnProperty(unit)?'weight':'volume';
+  const amount=dim==='weight'?parsed.qty*TO_GRAM[unit]:parsed.qty*TO_ML[unit];
+  if(!(amount>0)) return {ok:false,reason:'measure'};
+  const perUnit=price/amount;          // per g or per mL
+  return {ok:true,dim,unit,amount,price,perUnit,big:perUnit*1000,per100:perUnit*100};
+}
+
+function fmtMoney(v){
+  if(!isFinite(v)) return '—';
+  if(v>=1) return v.toFixed(2);
+  if(v>=0.01) return v.toFixed(3);
+  return v.toFixed(4);
+}
+
+function letterName(i){ return String.fromCharCode(65+(i%26)); }
+
+// group valid items by dimension; find cheapest per canonical unit in each group
+function computeGroups(evals){
+  const groups={weight:[],volume:[]};
+  evals.forEach((e,i)=>{ if(e&&e.ok) groups[e.dim].push(i); });
+  const best={};
+  for(const d of ['weight','volume']){
+    const list=groups[d].slice().sort((a,b)=>evals[a].perUnit-evals[b].perUnit);
+    if(list.length>=2) best[d]=list[0];
+  }
+  return {groups,best};
+}
+/*__PURE_END__*/
+
+if(typeof document!=='undefined'){ (function(){
+  const LS_KEY='unit…e.v1';
+  let state={items:[{name:'',price:'',measure:'',unitOverride:null},{name:'',price:'',measure:'',unitOverride:null}]};
+  try{
+    const saved=JSON.parse(localStorage.getItem(LS_KEY));
+    if(saved&&Array.isArray(saved.items)&&saved.items.length) state=saved;
+  }catch(e){}
+
+  let rates=null,ratesDate='',ratesSource='';
+
+  const $items=document.getElementById('items');
+  const $verdict=document.getElementById('verdict');
+
+  function save(){ try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
+  function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+  function rowHtml(it,i){
+    return `<div class="row" data-i="${i}">
+      <input type="text" class="c-name" placeholder="Item ${letterName(i)}" value="${esc(it.name)}" enterkeyhint="next" autocomplete="off">
+      <div class="price-wrap"><span class="cur">$</span><input type="text" class="c-price" inputmode="decimal" enterkeyhint="next" placeholder="4.99" value="${esc(it.price)}" autocomplete="off"></div>
+      <input type="text" class="c-measure" placeholder="250 g · 1.5 kg · 500 mL" value="${esc(it.measure)}" enterkeyhint="next" autocomplete="off">
+      <div class="c-result"></div>
+      <button class="c-remove" title="Remove item" tabindex="-1">×</button>
+    </div>`;
+  }
+
+  function renderRows(){
+    $items.innerHTML=state.items.map(rowHtml).join('');
+    recompute();
+  }
+
+  function pct(a,b){ // a is more expensive than b
+    const p=(a-b)/a*100;
+    return p<0.1?'0':p.toFixed(p<10?1:0);
+  }
+
+  function updateResult(i,evals,ctx){
+    const row=$items.querySelector(`.row[data-i="${i}"]`);
+    if(!row) return;
+    const cell=row.querySelector('.c-result');
+    const e=evals[i];
+    row.classList.remove('is-best');
+    let html='';
+    if(!e.ok){
+      html=`<div class="err">${e.reason==='price'?'Enter a price':'Add the size as printed (e.g. 250 g)'}</div>`;
+    }else{
+      const word=e.dim==='weight'?'kg':'L';
+      const small=e.dim==='weight'?'100 g':'100 mL';
+      const isBest=ctx.best[e.dim]===i;
+      if(isBest) row.classList.add('is-best');
+      html=`<div class="big">$${fmtMoney(e.big)}<span class="per"> / ${word}</span></div>
+            <div class="mini">$${fmtMoney(e.per100)} / ${small}</div>`;
+      if(ctx.best[e.dim]!==undefined){
+        html+=isBest
+          ? `<span class="pill best">✓ BEST VALUE</span>`
+          : `<span class="pill delta">+${pct(e.perUnit,evals[ctx.best[e.dim]].perUnit)}% vs best</span>`;
+      }
+      if(e.unit==='oz'){
+        html+=`<button class="unit-toggle" data-i="${i}" title="Switch between weight ounce and fluid ounce">oz · wt ⇄</button>`;
+      }else if(e.unit==='floz'){
+        html+=`<span class="mini" style="display:inline;margin-left:6px">fl oz · vol</span>`;
+      }
+      if(rates&&document.getElementById('show-usd').checked&&rates.CAD&&rates.USD){
+        html+=`<div class="usd">≈ US$${(e.price*rates.USD/rates.CAD).toFixed(2)}</div>`;
+      }
+    }
+    cell.innerHTML=html;
+  }
+
+  function recompute(){
+    const evals=state.items.map(it=>evaluateItem(it.price,it.measure,it.unitOverride));
+    const ctx=computeGroups(evals);
+    state.items.forEach((_,i)=>updateResult(i,evals,ctx));
+    renderVerdict(evals,ctx);
+    save();
+  }
+
+  function renderVerdict(evals,ctx){
+    let body='',saveHtml='';
+    for(const d of ['weight','volume']){
+      const list=ctx.groups[d];
+      if(list.length<2) continue;
+      const bi=ctx.best[d];
+      const sorted=list.slice().sort((a,b)=>evals[a].perUnit-evals[b].perUnit);
+      const wi=sorted[sorted.length-1];
+      const word=d==='weight'?'kg':'L';
+      const bn=state.items[bi].name.trim()||`Item ${letterName(bi)}`;
+      const wn=state.items[wi].name.trim()||`Item ${letterName(wi)}`;
+      const savePct=(evals[wi].perUnit-evals[bi].perUnit)/evals[wi].perUnit*100;
+      if(savePct<1){
+        body+=`<p><strong>${esc(bn)}</strong> and <strong>${esc(wn)}</strong> are essentially the same price per ${word} — the deal comes down to portion size and waste.</p>`;
+        if(!saveHtml) saveHtml=`<div class="v-save"><div class="num-big">≈</div><div class="cap">same price per ${word}</div></div>`;
+      }else{
+        body+=`<p><strong>${esc(bn)}</strong> is the better buy at <strong>$${fmtMoney(evals[bi].big)}&nbsp;/&nbsp;${word}</strong> — cheaper per ${word} than <strong>${esc(wn)}</strong> ($${fmtMoney(evals[wi].big)}&nbsp;/&nbsp;${word}).</p>`;
+        if(!saveHtml){
+          const p=savePct;
+          saveHtml=`<div class="v-save"><div class="num-big">${p.toFixed(p<10?1:0)}%</div><div class="cap">cheaper per ${word}<br>than the priciest</div></div>`;
+        }
+      }
+    }
+    if(!body){
+      $verdict.className='';
+      $verdict.innerHTML='<div class="v-main"><h2>Comparing</h2><p class="note">Enter at least two items with a price and a printed size to see which is the better buy.</p></div>';
+      return;
+    }
+    let note='';
+    if(ctx.groups.weight.length&&ctx.groups.volume.length)
+      note='<p class="note">Weight items and volume items are compared separately — $/kg and $/L are not directly comparable.</p>';
+    $verdict.className='filled';
+    $verdict.innerHTML=`<div class="v-main"><h2>Better buy</h2>${body}${note}</div>${saveHtml}`;
+  }
+
+  // ---------- events ----------
+  $items.addEventListener('input',ev=>{
+    const row=ev.target.closest('.row'); if(!row) return;
+    const i=+row.dataset.i;
+    if(ev.target.classList.contains('c-name')) state.items[i].name=ev.target.value;
+    if(ev.target.classList.contains('c-price')) state.items[i].price=ev.target.value;
+    if(ev.target.classList.contains('c-measure')) state.items[i].measure=ev.target.value;
+    recompute();
+  });
+
+  // Enter = jump to next field; on the last field of the last row, add the next item
+  $items.addEventListener('keydown',ev=>{
+    if(ev.key!=='Enter') return;
+    const inp=ev.target;
+    if(!inp.classList||(!inp.classList.contains('c-name')&&!inp.classList.contains('c-price')&&!inp.classList.contains('c-measure'))) return;
+    ev.preventDefault();
+    const focusEl=el=>{ el.focus(); if(el.select) el.select(); };
+    const rows=[...$items.querySelectorAll('.row')];
+    const row=inp.closest('.row');
+    const fields=[...row.querySelectorAll('input')];
+    const fi=fields.indexOf(inp);
+    if(fi<fields.length-1){ focusEl(fields[fi+1]); return; }
+    const ri=rows.indexOf(row);
+    if(ri<rows.length-1){ focusEl(rows[ri+1].querySelector('input')); return; }
+    addItem(true);
+  });
+
+  $items.addEventListener('click',ev=>{
+    const rm=ev.target.closest('.c-remove');
+    if(rm){
+      const i=+rm.closest('.row').dataset.i;
+      state.items.splice(i,1);
+      if(!state.items.length) state.items=[{name:'',price:'',measure:'',unitOverride:null},{name:'',price:'',measure:'',unitOverride:null}];
+      renderRows(); return;
+    }
+    const tg=ev.target.closest('.unit-toggle');
+    if(tg){
+      const i=+tg.dataset.i;
+      state.items[i].unitOverride=state.items[i].unitOverride==='floz'?'oz':'floz';
+      recompute();
+    }
+  });
+
+  function addItem(focusIt){
+    if(state.items.length>=8) return;
+    state.items.push({name:'',price:'',measure:'',unitOverride:null});
+    renderRows();
+    if(focusIt){
+      const rows=$items.querySelectorAll('.row');
+      const f=rows[rows.length-1].querySelector('input');
+      if(f) f.focus();
+    }
+  }
+  document.getElementById('add-btn').addEventListener('click',()=>addItem(false));
+
+  // ---------- currency converter ----------
+  const CCY=['CAD','USD','EUR','GBP','INR','JPY','MXN','AUD','CHF','CNY'];
+  const $from=document.getElementById('conv-from'),$to=document.getElementById('conv-to');
+  $from.innerHTML=CCY.map(c=>`<option${c==='CAD'?' selected':''}>${c}</option>`).join('');
+  $to.innerHTML=CCY.map(c=>`<option${c==='USD'?' selected':''}>${c}</option>`).join('');
+
+  async function loadRates(){
+    try{
+      const r=await fetch('https://api.frankfurter.app/latest');
+      if(!r.ok) throw new Error();
+      const j=await r.json();
+      rates=j.rates; ratesDate=j.date||''; ratesSource='frankfurter.app (ECB)';
+    }catch(e){
+      try{
+        const r2=await fetch('https://open.er-api.com/v6/latest/USD');
+        const j2=await r2.json();
+        rates=j2.rates; ratesDate=(j2.time_last_update_utc||'').slice(0,16); ratesSource='open.er-api.com';
+      }catch(e2){ rates=null; }
+    }
+    renderConvNote();
+    recompute();
+  }
+  function renderConvNote(){
+    document.getElementById('conv-note').textContent=rates
+      ? `Live ${ratesSource} · rates dated ${ratesDate||'latest'}`
+      : 'Live rates unavailable right now — check your connection. The unit-price comparison works fully offline.';
+  }
+  function convert(){
+    const amt=normalizeNumber(document.getElementById('conv-amount').value);
+    const out=document.getElementById('conv-result');
+    if(!(amt>0)){ out.textContent='Enter an amount first.'; return; }
+    if(!rates){ out.textContent='Rates unavailable — cannot convert.'; return; }
+    const f=$from.value,t=$to.value;
+    if(!rates[f]||!rates[t]){ out.textContent='That currency pair is not covered by the rate source.'; return; }
+    const res=amt*rates[t]/rates[f];
+    out.textContent=`${amt.toFixed(2)} ${f} = ${res.toFixed(res<10?3:2)} ${t}`;
+    renderConvNote();
+  }
+  document.getElementById('conv-btn').addEventListener('click',convert);
+  document.getElementById('conv-amount').addEventListener('keydown',ev=>{ if(ev.key==='Enter') convert(); });
+  document.getElementById('show-usd').addEventListener('change',recompute);
+
+  renderRows();
+  renderConvNote();
+  loadRates();
+})(); }
+</script>
+</body>
+</html>
